@@ -1,0 +1,553 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: EduFlow AI — NERDC-Aligned Lesson & Assessment Generator
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: textbooks
+    description: Textbook management
+  - name: lessons
+    description: Lesson note generation and library
+  - name: questions
+    description: Question bank generation and library
+  - name: dashboard
+    description: Dashboard statistics
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /textbooks:
+    get:
+      operationId: listTextbooks
+      tags: [textbooks]
+      summary: List all uploaded textbooks
+      responses:
+        "200":
+          description: List of textbooks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Textbook"
+    post:
+      operationId: createTextbook
+      tags: [textbooks]
+      summary: Upload and index a textbook
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTextbookBody"
+      responses:
+        "201":
+          description: Textbook uploaded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Textbook"
+
+  /textbooks/{id}:
+    delete:
+      operationId: deleteTextbook
+      tags: [textbooks]
+      summary: Delete a textbook
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /lessons:
+    get:
+      operationId: listLessons
+      tags: [lessons]
+      summary: List all saved lesson notes
+      parameters:
+        - name: subject
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: classLevel
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of lesson notes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LessonNote"
+    post:
+      operationId: generateLesson
+      tags: [lessons]
+      summary: Generate a lesson note using AI
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateLessonBody"
+      responses:
+        "201":
+          description: Generated lesson note
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LessonNote"
+
+  /lessons/{id}:
+    get:
+      operationId: getLesson
+      tags: [lessons]
+      summary: Get a lesson note by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Lesson note
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LessonNote"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteLesson
+      tags: [lessons]
+      summary: Delete a lesson note
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /questions:
+    get:
+      operationId: listQuestions
+      tags: [questions]
+      summary: List question sets
+      parameters:
+        - name: subject
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: classLevel
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: difficulty
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of question sets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/QuestionSet"
+    post:
+      operationId: generateQuestions
+      tags: [questions]
+      summary: Generate a question bank using AI
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateQuestionsBody"
+      responses:
+        "201":
+          description: Generated question set
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuestionSet"
+
+  /questions/{id}:
+    get:
+      operationId: getQuestionSet
+      tags: [questions]
+      summary: Get a question set by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Question set
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuestionSet"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteQuestionSet
+      tags: [questions]
+      summary: Delete a question set
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Get dashboard statistics
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /dashboard/recent:
+    get:
+      operationId: getRecentActivity
+      tags: [dashboard]
+      summary: Get recent lesson notes and question sets
+      responses:
+        "200":
+          description: Recent activity
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecentActivity"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    Textbook:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        subject:
+          type: string
+        classLevel:
+          type: string
+        chunkCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - subject
+        - classLevel
+        - chunkCount
+        - createdAt
+
+    CreateTextbookBody:
+      type: object
+      properties:
+        title:
+          type: string
+        subject:
+          type: string
+        classLevel:
+          type: string
+        content:
+          type: string
+      required:
+        - title
+        - subject
+        - classLevel
+        - content
+
+    LessonNote:
+      type: object
+      properties:
+        id:
+          type: integer
+        subject:
+          type: string
+        classLevel:
+          type: string
+        topic:
+          type: string
+        week:
+          type: integer
+          nullable: true
+        durationMinutes:
+          type: integer
+        previousKnowledge:
+          type: string
+        objectives:
+          type: string
+        instructionalMaterials:
+          type: string
+        presentationSteps:
+          type: string
+        evaluation:
+          type: string
+        assignment:
+          type: string
+        textbookId:
+          type: integer
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - subject
+        - classLevel
+        - topic
+        - durationMinutes
+        - previousKnowledge
+        - objectives
+        - instructionalMaterials
+        - presentationSteps
+        - evaluation
+        - assignment
+        - createdAt
+
+    GenerateLessonBody:
+      type: object
+      properties:
+        subject:
+          type: string
+        classLevel:
+          type: string
+        topic:
+          type: string
+        week:
+          type: integer
+          nullable: true
+        durationMinutes:
+          type: integer
+        textbookId:
+          type: integer
+          nullable: true
+      required:
+        - subject
+        - classLevel
+        - topic
+        - durationMinutes
+
+    Question:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [mcq, essay]
+        question:
+          type: string
+        options:
+          type: array
+          items:
+            type: string
+        answer:
+          type: string
+        difficulty:
+          type: string
+      required:
+        - type
+        - question
+        - options
+        - answer
+        - difficulty
+
+    QuestionSet:
+      type: object
+      properties:
+        id:
+          type: integer
+        subject:
+          type: string
+        classLevel:
+          type: string
+        topic:
+          type: string
+        difficulty:
+          type: string
+        mcqCount:
+          type: integer
+        essayCount:
+          type: integer
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Question"
+        textbookId:
+          type: integer
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - subject
+        - classLevel
+        - topic
+        - difficulty
+        - mcqCount
+        - essayCount
+        - questions
+        - createdAt
+
+    GenerateQuestionsBody:
+      type: object
+      properties:
+        subject:
+          type: string
+        classLevel:
+          type: string
+        topic:
+          type: string
+        difficulty:
+          type: string
+        mcqCount:
+          type: integer
+        essayCount:
+          type: integer
+        textbookId:
+          type: integer
+          nullable: true
+      required:
+        - subject
+        - classLevel
+        - topic
+        - difficulty
+        - mcqCount
+        - essayCount
+
+    DashboardStats:
+      type: object
+      properties:
+        totalTextbooks:
+          type: integer
+        totalLessons:
+          type: integer
+        totalQuestionSets:
+          type: integer
+        subjectBreakdown:
+          type: array
+          items:
+            type: object
+            properties:
+              subject:
+                type: string
+              lessonCount:
+                type: integer
+              questionSetCount:
+                type: integer
+            required:
+              - subject
+              - lessonCount
+              - questionSetCount
+      required:
+        - totalTextbooks
+        - totalLessons
+        - totalQuestionSets
+        - subjectBreakdown
+
+    RecentActivity:
+      type: object
+      properties:
+        recentLessons:
+          type: array
+          items:
+            $ref: "#/components/schemas/LessonNote"
+        recentQuestionSets:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuestionSet"
+      required:
+        - recentLessons
+        - recentQuestionSets
